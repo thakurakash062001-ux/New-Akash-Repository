@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A  Question</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blush: #f7e6e0;
+    --blush-deep: #f0d5cc;
+    --plum: #4a1942;
+    --plum-soft: #6e2f63;
+    --gold: #c9a66b;
+    --coral: #e8927c;
+    --cream: #fffdfb;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 20%, var(--blush-deep), var(--blush) 60%);
+    font-family: 'Poppins', sans-serif;
+    color: var(--plum);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* floating hearts ambience */
+  .heart {
+    position: fixed;
+    top: 100%;
+    opacity: 0.35;
+    color: var(--coral);
+    pointer-events: none;
+    animation: rise linear infinite;
+    font-size: 22px;
+    user-select: none;
+  }
+
+  @keyframes rise {
+    from { transform: translateY(0) rotate(0deg); }
+    to { transform: translateY(-115vh) rotate(20deg); }
+  }
+
+  .card {
+    background: var(--cream);
+    border-radius: 28px;
+    padding: 64px 56px 56px;
+    text-align: center;
+    max-width: 520px;
+    width: 90%;
+    box-shadow: 0 30px 60px -20px rgba(74, 25, 66, 0.35);
+    position: relative;
+    z-index: 2;
+    transition: transform 0.4s ease;
+  }
+
+  .eyebrow {
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.25;
+    margin: 0 0 12px;
+    color: var(--plum);
+  }
+
+  .sub {
+    font-size: 15px;
+    color: var(--plum-soft);
+    margin-bottom: 40px;
+    opacity: 0.85;
+  }
+
+  .buttons {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    min-height: 140px;
+  }
+
+  button {
+    border: none;
+    border-radius: 999px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, font-size 0.2s ease, padding 0.2s ease;
+  }
+
+  #yes {
+    background: linear-gradient(135deg, var(--coral), var(--gold));
+    color: var(--cream);
+    padding: 16px 34px;
+    font-size: 17px;
+    box-shadow: 0 12px 24px -8px rgba(232, 146, 124, 0.6);
+  }
+
+  #yes:hover {
+    transform: scale(1.06);
+  }
+
+  #no {
+    background: var(--cream);
+    color: var(--plum-soft);
+    border: 2px solid #e7d9d4;
+    padding: 16px 34px;
+    font-size: 17px;
+    position: absolute;
+  }
+
+  .caption {
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--plum-soft);
+    opacity: 0.6;
+    min-height: 18px;
+  }
+
+  .celebrate {
+    display: none;
+  }
+
+  .celebrate.show {
+    display: block;
+  }
+
+  .celebrate h1 {
+    margin-bottom: 6px;
+  }
+
+  .ring {
+    font-size: 46px;
+    margin-bottom: 8px;
+    display: inline-block;
+    animation: pop 0.6s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .confetti {
+    position: fixed;
+    top: -10px;
+    width: 10px;
+    height: 14px;
+    opacity: 0.9;
+    pointer-events: none;
+    z-index: 3;
+    animation: fall linear forwards;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); opacity: 0.3; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .heart, .confetti { animation: none; display: none; }
+    button, .card { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+
+  <div id="question">
+    <div class="eyebrow">A question, for you</div>
+    <h1>Will you go out with me?</h1>
+    <div class="sub">Take your time. There's only one right answer.</div>
+
+    <div class="buttons" id="buttonZone">
+      <button id="yes">Yes, absolutely</button>
+      <button id="no">No</button>
+    </div>
+
+    <div class="caption" id="caption"></div>
+  </div>
+
+  <div class="celebrate" id="celebrate">
+    <div class="ring">💍</div>
+    <h1>She said yes.<br>(You had no choice, really.)</h1>
+    <div class="sub">Best decision you've made all week.</div>
+  </div>
+
+</div>
+
+<script>
+  const yesBtn = document.getElementById('yes');
+  const noBtn = document.getElementById('no');
+  const zone = document.getElementById('buttonZone');
+  const caption = document.getElementById('caption');
+  const card = document.getElementById('card');
+  const question = document.getElementById('question');
+  const celebrate = document.getElementById('celebrate');
+
+  const dodgeLines = [
+    "Nice try.",
+    "Nope, faster now.",
+    "You'll never catch it.",
+    "It's getting nervous.",
+    "Yes is right there though.",
+    "This button has trust issues.",
+    "Almost! Not really.",
+    "It works out at the gym."
+  ];
+
+  let dodges = 0;
+
+  function moveNo() {
+    const zoneRect = zone.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const maxX = zoneRect.width - btnRect.width;
+    const maxY = zoneRect.height - btnRect.height;
+
+    const x = Math.random() * Math.max(maxX, 0);
+    const y = Math.random() * Math.max(maxY, 0);
+
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+
+    dodges++;
+    caption.textContent = dodgeLines[Math.min(dodges - 1, dodgeLines.length - 1)];
+
+    // yes grows slightly encouraging each dodge, capped
+    const scale = Math.min(1 + dodges * 0.04, 1.6);
+    yesBtn.style.transform = `scale(${scale})`;
+    yesBtn.style.fontSize = (17 + Math.min(dodges, 8)) + 'px';
+  }
+
+  // position it absolutely from the start so first hover has somewhere to go
+  noBtn.style.position = 'absolute';
+  noBtn.style.left = '62%';
+  noBtn.style.top = '0px';
+
+  noBtn.addEventListener('mouseenter', moveNo);
+  noBtn.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    moveNo();
+  }, { passive: false });
+  // Belt and suspenders: if focused via keyboard/click somehow lands, still dodge
+  noBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    moveNo();
+  });
+
+  function launchConfetti() {
+    const colors = ['#e8927c', '#c9a66b', '#4a1942', '#f7e6e0'];
+    for (let i = 0; i < 60; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }
+  }
+
+  yesBtn.addEventListener('click', function () {
+    question.style.display = 'none';
+    celebrate.classList.add('show');
+    launchConfetti();
+  });
+
+  // ambient floating hearts
+  const heartSymbols = ['♥', '❤', '♡'];
+  for (let i = 0; i < 14; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (8 + Math.random() * 10) + 's';
+    h.style.animationDelay = (Math.random() * 10) + 's';
+    h.style.fontSize = (14 + Math.random() * 18) + 'px';
+    document.body.appendChild(h);
+  }
+</script>
+
+</body>
+</html>
